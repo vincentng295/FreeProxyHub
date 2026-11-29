@@ -83,6 +83,10 @@ public class ProxySelectorTest {
             checks++;
         }
 
+        Proxy https = p("https", "9.9.9.9", "US", 1);
+        check(!https.listed() && !https.supported(), "https proxies are dropped");
+        check(p("http", "9.9.9.9", "US", 1).listed(), "http with ssl stays");
+
         ProxySelector.Filter f = new ProxySelector.Filter();
         f.maxLatency = 1;
         f.countryCode = "VN";

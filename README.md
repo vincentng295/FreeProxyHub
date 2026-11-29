@@ -11,7 +11,7 @@ Requires Magic V2Ray with **API level 3**.
 - **Manual:** filter, select a proxy, then tap Connect.
 - **Chain:** phone → your Magic V2Ray node → ProxyScrape proxy (exit). Allow node access, pick your node, then use the best proxy or one from the manual list.
 
-SOCKS4 is not supported. Do not sign in to important accounts over a public proxy.
+SOCKS4 cannot be connected, and HTTPS proxies are left out: Magic V2Ray supports neither. Do not sign in to important accounts over a public proxy.
 
 ## Build
 ```sh

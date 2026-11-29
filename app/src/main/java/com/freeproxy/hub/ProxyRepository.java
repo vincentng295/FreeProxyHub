@@ -118,7 +118,7 @@ final class ProxyRepository {
                 p.city = text(d, "city");
                 p.isp = text(d, "isp");
             }
-            if (p.validAddress()) s.proxies.add(p);
+            if (p.listed()) s.proxies.add(p);
         }
         return s;
     }

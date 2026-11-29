@@ -23,6 +23,14 @@ final class Proxy {
         return ("socks5".equals(protocol) || "http".equals(protocol)) && validAddress();
     }
 
+    /**
+     * Whether the entry is kept at all. HTTPS proxies (TLS to the proxy itself) are dropped: Magic V2Ray does not
+     * accept https:// nodes. This is not the {@link #ssl} flag, which marks an HTTP proxy that can tunnel HTTPS.
+     */
+    boolean listed() {
+        return !"https".equals(protocol) && validAddress();
+    }
+
     boolean validAddress() {
         return port > 0 && port <= 65535 && ip.matches("[0-9a-fA-F.:]+");
     }
