@@ -1,0 +1,11 @@
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+dist/
+MV2R_KEYSTORE.env
+M2VR_KEYSTORE.env
+*.jks
+*.keystore
+*.apk

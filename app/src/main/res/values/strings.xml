@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Free Proxy Hub</string>
+    <string name="language_code">en</string>
+    <string name="refresh">⟳ Refresh</string>
+    <string name="loading">Loading…</string>
+    <string name="disconnect">Disconnect</string>
+    <string name="tab_auto">Automatic</string>
+    <string name="tab_manual">Manual</string>
+    <string name="protocol">Protocol</string>
+    <string name="country">Country</string>
+    <string name="all">All</string>
+    <string name="auto_all_countries">Automatic (all countries)</string>
+    <string name="auto">Auto</string>
+    <string name="optimise">Optimize for free proxies (DNS via proxy, block QUIC)</string>
+    <string name="connect">⚡ Connect</string>
+    <string name="connect_to">⚡ Connect %1$s:%2$d</string>
+    <string name="choose_in_list">Select a proxy from the list</string>
+    <string name="choose_first">Select a proxy first</string>
+    <string name="warning">Public proxies are run by strangers: they can see which sites you visit and any unencrypted content. Do not sign in to important accounts while connected.\nData: ProxyScrape public API. Unofficial app.</string>
+    <string name="search_hint">Search IP, port, country, city, ISP</string>
+    <string name="any_protocol">Any protocol</string>
+    <string name="socks4_view_only">SOCKS4 (view only)</string>
+    <string name="any_country">Any country</string>
+    <string name="any_anonymity">Any anonymity</string>
+    <string name="any_latency">Any latency</string>
+    <string name="sort_best">Best</string>
+    <string name="sort_latency">Lowest latency</string>
+    <string name="sort_uptime">Highest uptime</string>
+    <string name="sort_country">Country</string>
+    <string name="https_only">HTTPS only</string>
+    <string name="socks4_unsupported">Magic V2Ray does not support SOCKS4</string>
+    <string name="copied">Copied</string>
+    <string name="load_failed">Could not load the list: %1$s</string>
+    <string name="stat_updated">Updated</string>
+    <string name="stat_updated_error">Updated (error)</string>
+    <string name="stat_online">Proxies online</string>
+    <string name="stat_countries">Countries</string>
+    <string name="no_list">No proxy list yet.</string>
+    <string name="no_match">No suitable proxy, try another choice.</string>
+    <string name="one_match">Only 1 suitable proxy: it will be connected directly.</string>
+    <string name="group_summary">The best %1$d proxies will form a leastPing group.\nXray picks the one with the lowest ping.</string>
+    <string name="average_latency">Average latency reported by ProxyScrape: %1$d ms</string>
+    <string name="auto_note">Only HTTP / SOCKS5 with HTTPS are used (Magic V2Ray does not support SOCKS4).</string>
+    <string name="status_checking">Magic V2Ray: checking…</string>
+    <string name="status_missing">Magic V2Ray is not installed. Tap Connect to open the download page.</string>
+    <string name="status_session">● Session running: %1$s</string>
+    <string name="status_old">Magic V2Ray %1$s is too old, please update.</string>
+    <string name="status_unknown">Magic V2Ray %1$s · state unknown</string>
+    <string name="status_other">Magic V2Ray %1$s · connected (not by this app)</string>
+    <string name="status_idle">Magic V2Ray %1$s · not connected</string>
+    <string name="no_suitable">No suitable proxy</string>
+    <string name="need_mv2">Magic V2Ray is required</string>
+    <string name="need_api3">Automatic mode needs Magic V2Ray with API level 3</string>
+    <string name="request_sent">Request sent, confirm it in Magic V2Ray.</string>
+    <string name="open_failed">Could not open Magic V2Ray</string>
+    <string name="unsupported">unsupported</string>
+    <plurals name="list_count">
+        <item quantity="one">%d proxy · tap to select, hold to copy</item>
+        <item quantity="other">%d proxies · tap to select, hold to copy</item>
+    </plurals>
+</resources>

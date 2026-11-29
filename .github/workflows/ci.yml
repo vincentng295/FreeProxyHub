@@ -1,0 +1,77 @@
+name: CI
+
+on:
+  push:
+    branches: [ "**" ]
+    tags: [ "v*" ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Shell script and host tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      # shellcheck is preinstalled on the runner image
+      - run: shellcheck --severity=warning build.sh
+      - run: bash build.sh --test
+
+  build:
+    name: Build APK
+    runs-on: ubuntu-latest
+    needs: [check]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+
+      # MV2R_KEYSTORE_ENV holds the whole text of MV2R_KEYSTORE.env. build.sh parses it, decodes the keystore
+      # into a temporary file and removes that file when it exits.
+      - name: Build
+        env:
+          MV2R_KEYSTORE_ENV: ${{ secrets.MV2R_KEYSTORE_ENV }}
+          M2VR_KEYSTORE_ENV: ${{ secrets.M2VR_KEYSTORE_ENV }}
+          EX_KEYSTORE_BASE64: ${{ secrets.EX_KEYSTORE_BASE64 }}
+          EX_KEYSTORE_PASSWORD: ${{ secrets.EX_KEYSTORE_PASSWORD }}
+          EX_KEY_ALIAS: ${{ secrets.EX_KEY_ALIAS }}
+          EX_KEY_PASSWORD: ${{ secrets.EX_KEY_PASSWORD }}
+        run: bash build.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: free-proxy-hub
+          path: dist/*.apk
+          if-no-files-found: error
+
+  release:
+    name: Publish Release
+    runs-on: ubuntu-latest
+    needs: [build]
+    if: startsWith(github.ref, 'refs/tags/v')
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: free-proxy-hub
+          path: dist
+      - uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: |
+            dist/*.apk
