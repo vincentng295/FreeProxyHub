@@ -57,4 +57,22 @@
     <plurals name="list_count">
         <item quantity="other">%d proxy · chạm để chọn, giữ để sao chép</item>
     </plurals>
+    <string name="tab_chain">Chain</string>
+    <string name="chain_entry">Đầu vào: node của bạn</string>
+    <string name="chain_exit">Đầu ra (exit): proxy ProxyScrape</string>
+    <string name="chain_allow">Cho phép đọc danh sách node</string>
+    <string name="chain_loading">Đang đọc danh sách node…</string>
+    <string name="chain_need_access">Magic V2Ray cần bạn cho phép thì app mới liệt kê được node. Chỉ cần tên và id.</string>
+    <string name="chain_unsupported">Chế độ chain cần Magic V2Ray có API level 2.</string>
+    <string name="chain_unavailable">Không đọc được danh sách node.</string>
+    <string name="chain_no_nodes">Không có node dùng được. Hãy thêm node trong Magic V2Ray (không dùng được chain và nhóm).</string>
+    <string name="chain_from_list">Từ danh sách</string>
+    <string name="chain_next">Thử proxy tiếp theo</string>
+    <string name="chain_choose">Chọn proxy ở tab Thủ công</string>
+    <string name="chain_no_entry">Hãy chọn node của bạn</string>
+    <string name="chain_path">Điện thoại\n   ↓\n%1$s\n   ↓\n%2$s  (exit)\n   ↓\nInternet</string>
+    <string name="chain_connect">🔗 Kết nối chain</string>
+    <string name="chain_note">Trang web thấy địa chỉ của proxy exit. Người vận hành proxy thấy được địa chỉ bạn truy cập và nội dung không mã hóa. Chain chỉ dùng một exit: nếu lỗi, hãy thử proxy tiếp theo. Độ trễ hiển thị là của ProxyScrape, không đo qua node của bạn.\nTùy chọn tối ưu ở tab Tự động cũng áp dụng tại đây.</string>
+    <string name="chain_node_gone">Node này không còn nữa</string>
+    <string name="need_api2">Chế độ chain cần Magic V2Ray có API level 2</string>
 </resources>

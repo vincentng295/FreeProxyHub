@@ -15,6 +15,9 @@ import android.os.Bundle;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * Client of the Magic V2Ray external API, trimmed from the public-domain example
  * github.com/vincentng295/Magic_V2Ray-API-example (info, state events, connect, disconnect).
@@ -59,7 +62,65 @@ final class MagicV2Ray {
     static final String FEATURE_CUSTOM_ASSETS = "custom_assets";
     static final String FEATURE_CONNECT_POLICYGROUP = "connect_policygroup";
 
+    static final String FEATURE_CONNECT_CHAIN = "connect_chain";
+    /** provider.call() (API level 2): the user's nodes. Needs the user's permission. */
+    static final String METHOD_NODES = "getNodes";
+
     private MagicV2Ray() {
+    }
+
+    // ------------------------------------------------------------------ the user's nodes (API level 2)
+
+    /** One of the user's nodes. Only the id, name and protocol are kept: {@code nodeid://<id>} is enough to connect. */
+    static final class Node {
+        final String id;
+        final String name;
+        final String protocol;
+
+        Node(String id, String name, String protocol) {
+            this.id = id;
+            this.name = name;
+            this.protocol = protocol;
+        }
+    }
+
+    static final class Nodes {
+        /** "ok", "permission_required", "unknown_caller", "unavailable" or "unsupported". */
+        String status = "unsupported";
+        /** Id of the node the user selected in Magic V2Ray. */
+        String activeId = "";
+        final List<Node> list = new ArrayList<>();
+    }
+
+    /** BLOCKS: background thread only. Never returns null and never throws. */
+    static Nodes nodes(Context c) {
+        Nodes out = new Nodes();
+        Bundle b = callProvider(c, METHOD_NODES);
+        if (b == null || b.getString("status") == null) return out;
+        out.status = b.getString("status");
+        if (!"ok".equals(out.status)) return out;
+        try {
+            JSONObject j = new JSONObject(b.getString("json", "{}"));
+            out.activeId = j.optString("activeId");
+            JSONArray a = j.getJSONArray("nodes");
+            for (int i = 0; i < a.length(); i++) {
+                JSONObject n = a.optJSONObject(i);
+                if (n != null) out.list.add(new Node(n.optString("id"), n.optString("name"), n.optString("protocol")));
+            }
+        } catch (Exception e) {
+            out.status = "unavailable";
+        }
+        return out;
+    }
+
+    /** Asks the user to let this app read nodes (anonymous level). Result comes to onActivityResult. */
+    static boolean requestNodeAccess(Activity a, int requestCode) {
+        try {
+            a.startActivityForResult(new Intent(ACTION_REQUEST_NODE_ACCESS).setPackage(PKG), requestCode);
+            return true;
+        } catch (ActivityNotFoundException e) {
+            return false;
+        }
     }
 
     // ------------------------------------------------------------------ 3. info

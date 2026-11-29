@@ -98,6 +98,23 @@ final class ProxySelector {
         return "policygroup://localhost/?members=" + encode(json.toString()) + "&type=leastPing";
     }
 
+    /** True for an id that may go into {@code nodeid://<id>}. */
+    static boolean validNodeId(String id) {
+        return id != null && id.matches("[A-Za-z0-9_-]{1,64}");
+    }
+
+    /**
+     * chain://localhost/?hopList=&lt;urlencoded JSON array&gt;. The first hop is dialled from the device, the last one is
+     * the exit: here the user's own node comes first and the public proxy is the exit.
+     */
+    static String chain(String entryNodeId, Proxy exit) {
+        if (!validNodeId(entryNodeId) || !exit.supported()) {
+            throw new IllegalArgumentException("invalid chain hop");
+        }
+        String json = "[\"nodeid://" + entryNodeId + "\",\"" + exit.uri() + "\"]";
+        return "chain://localhost/?hopList=" + encode(json);
+    }
+
     private static String encode(String s) {
         try {
             return java.net.URLEncoder.encode(s, "UTF-8");     // no spaces in the input, so no "+" issue

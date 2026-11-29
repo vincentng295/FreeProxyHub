@@ -34,7 +34,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.IntConsumer;
 
-/** One screen: status and statistics on top, then the automatic or the manual page. */
+/** One screen: status and statistics on top, then the automatic, manual or chain page. */
 public class MainActivity extends Activity {
 
     private static final String SESSION = "Free Proxy Hub";
@@ -46,6 +46,7 @@ public class MainActivity extends Activity {
             + "\"routing\":{\"mode\":\"prepend\",\"rules\":[{\"network\":\"udp\",\"port\":\"443\","
             + "\"outboundTag\":\"block\",\"remarks\":\"Block QUIC\"}]}}";
 
+    private static final int PAGE_AUTO = 0, PAGE_MANUAL = 1, PAGE_CHAIN = 2;
     private static final String[] AUTO_PROTOCOLS = {"", "http", "socks5"};
 
     private final Handler ui = new Handler(Looper.getMainLooper());
@@ -60,12 +61,14 @@ public class MainActivity extends Activity {
     private BroadcastReceiver receiver;
 
     private TextView statUpdated, statOnline, statCountries, status, disconnectButton, refreshButton;
-    private TextView autoTab, manualTab, autoSummary, autoButton, manualCount, manualButton;
+    private TextView autoTab, manualTab, chainTab, autoSummary, autoButton, manualCount, manualButton;
     private final TextView[] protocolChips = new TextView[AUTO_PROTOCOLS.length];
     private View autoPage, manualPage;
     private CountryPicker autoCountry, manualCountry;
     private CheckBox optimise;
     private ProxyAdapter adapter;
+    private ChainPage chain;
+    private int page;
 
     private String autoProtocol;
     private Proxy chosen;
@@ -104,20 +107,45 @@ public class MainActivity extends Activity {
         root.addView(statusRow);
 
         LinearLayout tabs = Ui.row(this);
-        autoTab = Ui.button(this, getString(R.string.tab_auto), Ui.CARD, () -> showPage(false));
-        manualTab = Ui.button(this, getString(R.string.tab_manual), Ui.CARD, () -> showPage(true));
+        autoTab = Ui.button(this, getString(R.string.tab_auto), Ui.CARD, () -> showPage(PAGE_AUTO));
+        manualTab = Ui.button(this, getString(R.string.tab_manual), Ui.CARD, () -> showPage(PAGE_MANUAL));
+        chainTab = Ui.button(this, getString(R.string.tab_chain), Ui.CARD, () -> showPage(PAGE_CHAIN));
         tabs.addView(autoTab, Ui.cell(this));
         tabs.addView(manualTab, Ui.cell(this));
+        tabs.addView(chainTab, Ui.cell(this));
         root.addView(tabs);
 
         autoPage = buildAutoPage();
         manualPage = buildManualPage();
+        chain = new ChainPage(this, prefs, new ChainPage.Host() {
+            @Override
+            public List<Proxy> proxies() {
+                return data == null ? new ArrayList<>() : data.proxies;
+            }
+
+            @Override
+            public Proxy chosen() {
+                return chosen;
+            }
+
+            @Override
+            public void showManual() {
+                showPage(PAGE_MANUAL);
+            }
+
+            @Override
+            public void sendChain(String uri, String name) {
+                send(uri, name, 2, R.string.need_api2, MagicV2Ray.FEATURE_CONNECT_CHAIN,
+                        MagicV2Ray.FEATURE_CONNECT_NODEID);
+            }
+        });
         LinearLayout.LayoutParams fill = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f);
         root.addView(autoPage, fill);
         root.addView(manualPage, new LinearLayout.LayoutParams(fill));
+        root.addView(chain.view, new LinearLayout.LayoutParams(fill));
         setContentView(root);
 
-        showPage(prefs.getBoolean("manual", false));
+        showPage(prefs.getInt("page", PAGE_AUTO));
         render();
         new Thread(() -> {
             ProxyRepository.Snapshot s = ProxyRepository.cached(getApplicationContext());
@@ -261,6 +289,7 @@ public class MainActivity extends Activity {
             chosen = p;
             adapter.setSelected(p.uri());
             renderManualButton();
+            chain.render();
         });
         list.setOnItemLongClickListener((parent, v, position, id) -> {
             Object item = parent.getItemAtPosition(position);
@@ -322,6 +351,7 @@ public class MainActivity extends Activity {
         }
         updateAutoCountries();
         manualCountry.update(s.proxies);
+        chain.update();
         render();
     }
 
@@ -413,12 +443,19 @@ public class MainActivity extends Activity {
         disconnectButton.setVisibility(ours ? View.VISIBLE : View.GONE);
     }
 
-    private void showPage(boolean manual) {
-        autoPage.setVisibility(manual ? View.GONE : View.VISIBLE);
-        manualPage.setVisibility(manual ? View.VISIBLE : View.GONE);
-        Ui.paint(autoTab, manual ? Ui.CARD : Ui.ACCENT);
-        Ui.paint(manualTab, manual ? Ui.ACCENT : Ui.CARD);
-        prefs.edit().putBoolean("manual", manual).apply();
+    private void showPage(int which) {
+        page = which;
+        View[] pages = {autoPage, manualPage, chain.view};
+        TextView[] tabs = {autoTab, manualTab, chainTab};
+        for (int i = 0; i < pages.length; i++) {
+            pages[i].setVisibility(i == which ? View.VISIBLE : View.GONE);
+            Ui.paint(tabs[i], i == which ? Ui.ACCENT : Ui.CARD);
+        }
+        if (which == PAGE_CHAIN) {
+            chain.render();
+            chain.loadNodes();
+        }
+        prefs.edit().putInt("page", which).apply();
     }
 
     // ------------------------------------------------------------------ connecting
@@ -434,8 +471,9 @@ public class MainActivity extends Activity {
             return;
         }
         String country = autoCountry.selected().isEmpty() ? getString(R.string.auto) : autoCountry.selected();
-        if (best.size() == 1) send(best.get(0).uri(), SESSION + " · " + country, false);
-        else send(ProxySelector.policyGroup(best), SESSION + " · " + country, true);
+        if (best.size() == 1) send(best.get(0).uri(), SESSION + " · " + country, 0, 0);
+        else send(ProxySelector.policyGroup(best), SESSION + " · " + country, 3, R.string.need_api3,
+                MagicV2Ray.FEATURE_CONNECT_POLICYGROUP);
     }
 
     private void connectManual() {
@@ -443,11 +481,15 @@ public class MainActivity extends Activity {
             toast(getString(R.string.choose_first));
             return;
         }
-        send(chosen.uri(), SESSION + " · " + chosen.ip, false);
+        send(chosen.uri(), SESSION + " · " + chosen.ip, 0, 0);
     }
 
-    /** Checks the installed Magic V2Ray off the main thread, then sends the request. */
-    private void send(String uri, String name, boolean group) {
+    /**
+     * Checks the installed Magic V2Ray off the main thread, then sends the request.
+     * @param level    API level the uri needs (0 = a plain node link), with {@code missing} shown when it is not met
+     * @param features names that must be listed by Magic V2Ray
+     */
+    private void send(String uri, String name, int level, int missing, String... features) {
         if (!MagicV2Ray.available(this)) {
             toast(getString(R.string.need_mv2));
             try {
@@ -465,8 +507,10 @@ public class MainActivity extends Activity {
                 if (isFinishing() || isDestroyed()) return;
                 magic = info;
                 renderStatus();
-                if (group && (info.apiLevel < 3 || !info.has(MagicV2Ray.FEATURE_CONNECT_POLICYGROUP))) {
-                    toast(getString(R.string.need_api3));
+                boolean supported = info.apiLevel >= level;
+                for (String f : features) supported &= info.has(f);
+                if (!supported) {
+                    toast(getString(missing));
                     return;
                 }
                 if (MagicV2Ray.connect(this, uri, name, tune ? OVERRIDES : null)) {
@@ -496,6 +540,12 @@ public class MainActivity extends Activity {
     // ------------------------------------------------------------------ lifecycle
 
     @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent result) {
+        super.onActivityResult(requestCode, resultCode, result);
+        if (requestCode == ChainPage.REQUEST_NODE_ACCESS) chain.loadNodes();
+    }
+
+    @Override
     protected void onStart() {
         super.onStart();
         receiver = MagicV2Ray.listen(this, event -> refreshMagic());
@@ -505,6 +555,7 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         refreshMagic();
+        if (page == PAGE_CHAIN) chain.loadNodes();
         if (data != null) {
             refreshIfStale();
             render();

@@ -59,4 +59,22 @@
         <item quantity="one">%d proxy · tap to select, hold to copy</item>
         <item quantity="other">%d proxies · tap to select, hold to copy</item>
     </plurals>
+    <string name="tab_chain">Chain</string>
+    <string name="chain_entry">Entry: your node</string>
+    <string name="chain_exit">Exit: ProxyScrape proxy</string>
+    <string name="chain_allow">Allow access to my nodes</string>
+    <string name="chain_loading">Reading your nodes…</string>
+    <string name="chain_need_access">Magic V2Ray needs your permission before this app can list your nodes. Only names and ids are needed.</string>
+    <string name="chain_unsupported">Chain mode needs Magic V2Ray with API level 2.</string>
+    <string name="chain_unavailable">Could not read your nodes.</string>
+    <string name="chain_no_nodes">No usable node. Add one in Magic V2Ray (chains and groups cannot be used).</string>
+    <string name="chain_from_list">From manual list</string>
+    <string name="chain_next">Try next proxy</string>
+    <string name="chain_choose">Choose a proxy in the Manual tab</string>
+    <string name="chain_no_entry">Choose your node first</string>
+    <string name="chain_path">Phone\n   ↓\n%1$s\n   ↓\n%2$s  (exit)\n   ↓\nInternet</string>
+    <string name="chain_connect">🔗 Connect chain</string>
+    <string name="chain_note">Websites see the exit proxy address. Its operator can see which sites you visit and any unencrypted content. A chain uses one exit: if it fails, try the next proxy. Latency shown is ProxyScrape\'s, not measured through your node.\nThe optimize option on the Automatic tab also applies here.</string>
+    <string name="chain_node_gone">That node is no longer available</string>
+    <string name="need_api2">Chain mode needs Magic V2Ray with API level 2</string>
 </resources>

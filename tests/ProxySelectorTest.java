@@ -66,6 +66,23 @@ public class ProxySelectorTest {
             checks++;
         }
 
+        String chain = ProxySelector.chain("abc_-1", p("socks5", "9.9.9.9", "US", 1));
+        check(chain.startsWith("chain://localhost/?hopList="), "chain prefix");
+        check(URLDecoder.decode(chain.substring(chain.indexOf('=') + 1), "UTF-8")
+                .equals("[\"nodeid://abc_-1\",\"socks5://9.9.9.9:80\"]"), "user node first, public proxy is the exit");
+        try {
+            ProxySelector.chain("a\"b", p("http", "9.9.9.9", "US", 1));
+            check(false, "bad node id must be refused");
+        } catch (IllegalArgumentException expected) {
+            checks++;
+        }
+        try {
+            ProxySelector.chain("abc", p("socks4", "9.9.9.9", "US", 1));
+            check(false, "socks4 exit must be refused");
+        } catch (IllegalArgumentException expected) {
+            checks++;
+        }
+
         ProxySelector.Filter f = new ProxySelector.Filter();
         f.maxLatency = 1;
         f.countryCode = "VN";

@@ -7,6 +7,7 @@ Languages: English (default), Vietnamese.
 ## Usage
 - **Automatic:** pick a protocol and a country, then tap Connect (up to 256 proxies, `leastPing`, needs API level 3).
 - **Manual:** filter, select a proxy, then tap Connect.
+- **Chain:** phone → your Magic V2Ray node → ProxyScrape proxy (exit). Allow node access, pick your node, then use the best proxy or one from the manual list (needs API level 2).
 
 SOCKS4 is not supported. Do not sign in to important accounts over a public proxy.
 
