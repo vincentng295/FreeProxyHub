@@ -39,6 +39,8 @@ public class MainActivity extends Activity {
 
     private static final String SESSION = "Free Proxy Hub";
     private static final String MV2_URL = "https://github.com/vincentng295/Magic_V2Ray/releases";
+    /** Every mode requires it. */
+    private static final int REQUIRED_API = 3;
     private static final long STALE_MS = 5 * 60_000L;
     /** For the session only: DNS over HTTPS through the proxy, and no QUIC (free proxies carry TCP reliably, not UDP). */
     private static final String OVERRIDES = "{\"traffic\":{\"hijackDns\":true,\"dnsViaProxy\":true,"
@@ -135,8 +137,7 @@ public class MainActivity extends Activity {
 
             @Override
             public void sendChain(String uri, String name) {
-                send(uri, name, 2, R.string.need_api2, MagicV2Ray.FEATURE_CONNECT_CHAIN,
-                        MagicV2Ray.FEATURE_CONNECT_NODEID);
+                send(uri, name, MagicV2Ray.FEATURE_CONNECT_CHAIN, MagicV2Ray.FEATURE_CONNECT_NODEID);
             }
         });
         LinearLayout.LayoutParams fill = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f);
@@ -436,7 +437,7 @@ public class MainActivity extends Activity {
         if (magic == null) status.setText(R.string.status_checking);
         else if (!magic.installed) status.setText(R.string.status_missing);
         else if (ours) status.setText(getString(R.string.status_session, magic.sessionName));
-        else if (magic.apiLevel < 1) status.setText(getString(R.string.status_old, magic.versionName));
+        else if (magic.apiLevel < REQUIRED_API) status.setText(getString(R.string.status_old, magic.versionName));
         else status.setText(getString(!magic.stateKnown ? R.string.status_unknown
                     : magic.connected ? R.string.status_other : R.string.status_idle, magic.versionName));
         status.setTextColor(ours ? Ui.GREEN : Ui.MUTED);
@@ -471,8 +472,8 @@ public class MainActivity extends Activity {
             return;
         }
         String country = autoCountry.selected().isEmpty() ? getString(R.string.auto) : autoCountry.selected();
-        if (best.size() == 1) send(best.get(0).uri(), SESSION + " · " + country, 0, 0);
-        else send(ProxySelector.policyGroup(best), SESSION + " · " + country, 3, R.string.need_api3,
+        if (best.size() == 1) send(best.get(0).uri(), SESSION + " · " + country);
+        else send(ProxySelector.policyGroup(best), SESSION + " · " + country,
                 MagicV2Ray.FEATURE_CONNECT_POLICYGROUP);
     }
 
@@ -481,15 +482,14 @@ public class MainActivity extends Activity {
             toast(getString(R.string.choose_first));
             return;
         }
-        send(chosen.uri(), SESSION + " · " + chosen.ip, 0, 0);
+        send(chosen.uri(), SESSION + " · " + chosen.ip);
     }
 
     /**
      * Checks the installed Magic V2Ray off the main thread, then sends the request.
-     * @param level    API level the uri needs (0 = a plain node link), with {@code missing} shown when it is not met
-     * @param features names that must be listed by Magic V2Ray
+     * @param features names that Magic V2Ray must list, besides having API level {@link #REQUIRED_API}
      */
-    private void send(String uri, String name, int level, int missing, String... features) {
+    private void send(String uri, String name, String... features) {
         if (!MagicV2Ray.available(this)) {
             toast(getString(R.string.need_mv2));
             try {
@@ -507,10 +507,10 @@ public class MainActivity extends Activity {
                 if (isFinishing() || isDestroyed()) return;
                 magic = info;
                 renderStatus();
-                boolean supported = info.apiLevel >= level;
+                boolean supported = info.apiLevel >= REQUIRED_API;
                 for (String f : features) supported &= info.has(f);
                 if (!supported) {
-                    toast(getString(missing));
+                    toast(getString(R.string.need_api3));
                     return;
                 }
                 if (MagicV2Ray.connect(this, uri, name, tune ? OVERRIDES : null)) {

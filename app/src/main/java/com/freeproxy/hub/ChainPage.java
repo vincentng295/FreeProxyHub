@@ -154,7 +154,8 @@ final class ChainPage {
         loadingNodes = true;
         Context app = activity.getApplicationContext();
         new Thread(() -> {
-            MagicV2Ray.Nodes result = MagicV2Ray.nodes(app);
+            // below API level 3 the nodes are not read at all (the status stays "unsupported")
+            MagicV2Ray.Nodes result = MagicV2Ray.info(app).apiLevel >= 3 ? MagicV2Ray.nodes(app) : new MagicV2Ray.Nodes();
             activity.runOnUiThread(() -> {
                 loadingNodes = false;
                 showNodes(result);

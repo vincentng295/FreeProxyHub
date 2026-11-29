@@ -44,13 +44,13 @@
     <string name="status_checking">Magic V2Ray: đang kiểm tra…</string>
     <string name="status_missing">Chưa cài Magic V2Ray. Nhấn Kết nối để mở trang tải.</string>
     <string name="status_session">● Phiên đang chạy: %1$s</string>
-    <string name="status_old">Magic V2Ray %1$s quá cũ, hãy cập nhật.</string>
+    <string name="status_old">Magic V2Ray %1$s quá cũ: cần API level 3.</string>
     <string name="status_unknown">Magic V2Ray %1$s · không rõ trạng thái</string>
     <string name="status_other">Magic V2Ray %1$s · đang kết nối (không phải app này)</string>
     <string name="status_idle">Magic V2Ray %1$s · chưa kết nối</string>
     <string name="no_suitable">Không có proxy phù hợp</string>
     <string name="need_mv2">Cần cài Magic V2Ray</string>
-    <string name="need_api3">Chế độ tự động cần Magic V2Ray có API level 3</string>
+    <string name="need_api3">Cần Magic V2Ray có API level 3</string>
     <string name="request_sent">Đã gửi yêu cầu, hãy xác nhận trong Magic V2Ray.</string>
     <string name="open_failed">Không mở được Magic V2Ray</string>
     <string name="unsupported">không hỗ trợ</string>
@@ -63,7 +63,7 @@
     <string name="chain_allow">Cho phép đọc danh sách node</string>
     <string name="chain_loading">Đang đọc danh sách node…</string>
     <string name="chain_need_access">Magic V2Ray cần bạn cho phép thì app mới liệt kê được node. Chỉ cần tên và id.</string>
-    <string name="chain_unsupported">Chế độ chain cần Magic V2Ray có API level 2.</string>
+    <string name="chain_unsupported">Cần Magic V2Ray có API level 3.</string>
     <string name="chain_unavailable">Không đọc được danh sách node.</string>
     <string name="chain_no_nodes">Không có node dùng được. Hãy thêm node trong Magic V2Ray (không dùng được chain và nhóm).</string>
     <string name="chain_from_list">Từ danh sách</string>
@@ -74,5 +74,4 @@
     <string name="chain_connect">🔗 Kết nối chain</string>
     <string name="chain_note">Trang web thấy địa chỉ của proxy exit. Người vận hành proxy thấy được địa chỉ bạn truy cập và nội dung không mã hóa. Chain chỉ dùng một exit: nếu lỗi, hãy thử proxy tiếp theo. Độ trễ hiển thị là của ProxyScrape, không đo qua node của bạn.\nTùy chọn tối ưu ở tab Tự động cũng áp dụng tại đây.</string>
     <string name="chain_node_gone">Node này không còn nữa</string>
-    <string name="need_api2">Chế độ chain cần Magic V2Ray có API level 2</string>
 </resources>

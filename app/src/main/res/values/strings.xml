@@ -45,13 +45,13 @@
     <string name="status_checking">Magic V2Ray: checking…</string>
     <string name="status_missing">Magic V2Ray is not installed. Tap Connect to open the download page.</string>
     <string name="status_session">● Session running: %1$s</string>
-    <string name="status_old">Magic V2Ray %1$s is too old, please update.</string>
+    <string name="status_old">Magic V2Ray %1$s is too old: API level 3 is required.</string>
     <string name="status_unknown">Magic V2Ray %1$s · state unknown</string>
     <string name="status_other">Magic V2Ray %1$s · connected (not by this app)</string>
     <string name="status_idle">Magic V2Ray %1$s · not connected</string>
     <string name="no_suitable">No suitable proxy</string>
     <string name="need_mv2">Magic V2Ray is required</string>
-    <string name="need_api3">Automatic mode needs Magic V2Ray with API level 3</string>
+    <string name="need_api3">Magic V2Ray with API level 3 is required</string>
     <string name="request_sent">Request sent, confirm it in Magic V2Ray.</string>
     <string name="open_failed">Could not open Magic V2Ray</string>
     <string name="unsupported">unsupported</string>
@@ -65,7 +65,7 @@
     <string name="chain_allow">Allow access to my nodes</string>
     <string name="chain_loading">Reading your nodes…</string>
     <string name="chain_need_access">Magic V2Ray needs your permission before this app can list your nodes. Only names and ids are needed.</string>
-    <string name="chain_unsupported">Chain mode needs Magic V2Ray with API level 2.</string>
+    <string name="chain_unsupported">Magic V2Ray with API level 3 is required.</string>
     <string name="chain_unavailable">Could not read your nodes.</string>
     <string name="chain_no_nodes">No usable node. Add one in Magic V2Ray (chains and groups cannot be used).</string>
     <string name="chain_from_list">From manual list</string>
@@ -76,5 +76,4 @@
     <string name="chain_connect">🔗 Connect chain</string>
     <string name="chain_note">Websites see the exit proxy address. Its operator can see which sites you visit and any unencrypted content. A chain uses one exit: if it fails, try the next proxy. Latency shown is ProxyScrape\'s, not measured through your node.\nThe optimize option on the Automatic tab also applies here.</string>
     <string name="chain_node_gone">That node is no longer available</string>
-    <string name="need_api2">Chain mode needs Magic V2Ray with API level 2</string>
 </resources>
